@@ -1,0 +1,20 @@
+# Runtime configuration with secrets (never commit)
+config.php
+
+# Local SQLite database files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Environment and logs
+.env
+.env.*
+*.log
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

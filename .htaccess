@@ -1,0 +1,24 @@
+# phplink Apache Rewrite & Security Rules (InfinityFree & shared hosting compatible)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct web access to internal folders and sensitive files
+    RewriteRule ^(src|views)(/|$) - [F,L,NC]
+    RewriteRule ^(\.git|\.env|config\.php|config\.example\.php|schema\.mysql\.sql|README\.md|LICENSE) - [F,L,NC]
+    RewriteRule \.(db|db-wal|db-shm|sqlite|sqlite3|sql|log)$ - [F,L,NC]
+
+    # Serve existing static files (e.g. assets/styles.css) directly
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Route everything else to the front controller
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
