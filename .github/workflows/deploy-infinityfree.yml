@@ -91,7 +91,6 @@ jobs:
           set net:reconnect-interval-base 3
           set xfer:clobber on
           mirror --reverse \
-            --only-newer \
             --delete \
             --no-perms \
             --verbose \

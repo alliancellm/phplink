@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($title ?? 'phplink') ?></title>
-  <link rel="stylesheet" href="<?= e(app_url('/assets/styles.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('/assets/styles.css')) ?>?v=<?= (int) (@filemtime(__DIR__ . '/../assets/styles.css') ?: 1) ?>">
 </head>
 <body>
   <header class="site-header">
