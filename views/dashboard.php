@@ -16,6 +16,12 @@ $linksById = [];
 foreach ($links as $l) {
     $linksById[(string) $l['id']] = $l;
 }
+
+$countrySeriesData = [];
+foreach ($metrics['country'] as $code => $count) {
+    $countrySeriesData[] = ['hc-key' => (string) $code, 'value' => (int) $count];
+}
+$maxCountryClicks = count($metrics['country']) > 0 ? max(1, (int) max($metrics['country'])) : 1;
 ?>
 <main class="container stack-lg">
   <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0.75rem;">
@@ -25,33 +31,33 @@ foreach ($links as $l) {
         <span aria-hidden="true">/</span>
         <span class="text-secondary">Dashboard</span>
       </nav>
-      <h1 class="page-title" style="font-size:1.25rem;">Bağlantı ve Analitik Paneli</h1>
+      <h1 class="page-title">Bağlantı ve Analitik Paneli</h1>
     </div>
     <a href="<?= e(app_url('/dashboard')) ?>" class="btn btn-sm btn-secondary">Verileri Yenile</a>
   </div>
 
   <!-- Özet Metrik Şeridi -->
   <section class="grid-4" aria-label="Özet metrikler">
-    <div class="panel panel-pad">
+    <div class="panel panel-pad-sm">
       <p class="kpi-label">Toplam Bağlantı</p>
       <p class="kpi-value mono tabular-nums"><?= count($links) ?></p>
     </div>
-    <div class="panel panel-pad">
+    <div class="panel panel-pad-sm">
       <p class="kpi-label">Toplam Tıklama</p>
       <p class="kpi-value mono tabular-nums"><?= $totalClicks ?></p>
     </div>
-    <div class="panel panel-pad">
+    <div class="panel panel-pad-sm">
       <p class="kpi-label">Baskın Cihaz</p>
       <p class="kpi-value kpi-value-text"><?= e($topDevice) ?></p>
     </div>
-    <div class="panel panel-pad">
+    <div class="panel panel-pad-sm">
       <p class="kpi-label">Baskın Tarayıcı</p>
       <p class="kpi-value kpi-value-text"><?= e($topBrowser) ?></p>
     </div>
   </section>
 
-  <!-- Yeni Link Oluşturma -->
-  <section class="panel panel-pad stack-md" aria-labelledby="dash-create-label">
+  <!-- Yeni Link Oluşturma Çubuğu -->
+  <section class="panel panel-pad-sm stack-md" aria-labelledby="dash-create-label">
     <form method="post" action="<?= e(app_url('/dashboard')) ?>" class="field">
       <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
       <input type="hidden" name="action" value="create">
@@ -86,7 +92,7 @@ foreach ($links as $l) {
       <span class="mono tabular-nums text-muted" style="font-size:0.75rem;"><?= count($links) ?> kayıt</span>
     </div>
 
-    <div class="link-list">
+    <div class="link-list custom-scrollbar">
       <?php if (count($links) === 0): ?>
         <div class="empty-state">
           Henüz bağlantı oluşturmadınız. Yukarıdaki alandan ilk kısa bağlantınızı oluşturabilirsiniz.
@@ -132,9 +138,24 @@ foreach ($links as $l) {
     </div>
   </section>
 
+  <!-- Coğrafi Trafik Yoğunluğu (Dünya Haritası) -->
+  <section class="panel" style="overflow:hidden;">
+    <div class="panel-header">
+      <h2 class="panel-label">Coğrafi Trafik Yoğunluğu</h2>
+      <span class="mono tabular-nums text-muted" style="font-size:0.75rem;">
+        <?= count($metrics['country']) ?> ülke
+      </span>
+    </div>
+    <div class="panel-pad-sm">
+      <div id="geo-world-map" class="map-container">
+        <div class="map-fallback">Harita yükleniyor...</div>
+      </div>
+    </div>
+  </section>
+
   <!-- Cihaz, Tarayıcı ve İşletim Sistemi Dağılımları -->
   <section class="grid-3" aria-label="Analitik dağılımlar">
-    <div class="panel panel-pad stack-md">
+    <div class="panel panel-pad-sm stack-md">
       <h3 class="panel-label">Cihaz Tipleri</h3>
       <?php if (count($metrics['device']) === 0): ?>
         <p class="mono text-muted" style="margin:0;font-size:0.75rem;">Veri yok</p>
@@ -154,12 +175,12 @@ foreach ($links as $l) {
       <?php endif; ?>
     </div>
 
-    <div class="panel panel-pad stack-md">
+    <div class="panel panel-pad-sm stack-md">
       <h3 class="panel-label">Tarayıcılar</h3>
       <?php if (count($metrics['browser']) === 0): ?>
         <p class="mono text-muted" style="margin:0;font-size:0.75rem;">Veri yok</p>
       <?php else: ?>
-        <div class="stack-md" style="gap:0.625rem;max-height:13rem;overflow-y:auto;">
+        <div class="stack-md custom-scrollbar" style="gap:0.625rem;max-height:12.5rem;overflow-y:auto;padding-right:0.25rem;">
           <?php foreach ($metrics['browser'] as $label => $count): ?>
             <?php $pct = (int) round(($count / $divisor) * 100); ?>
             <div class="metric-item">
@@ -174,12 +195,12 @@ foreach ($links as $l) {
       <?php endif; ?>
     </div>
 
-    <div class="panel panel-pad stack-md">
+    <div class="panel panel-pad-sm stack-md">
       <h3 class="panel-label">İşletim Sistemleri</h3>
       <?php if (count($metrics['os']) === 0): ?>
         <p class="mono text-muted" style="margin:0;font-size:0.75rem;">Veri yok</p>
       <?php else: ?>
-        <div class="stack-md" style="gap:0.625rem;max-height:13rem;overflow-y:auto;">
+        <div class="stack-md custom-scrollbar" style="gap:0.625rem;max-height:12.5rem;overflow-y:auto;padding-right:0.25rem;">
           <?php foreach ($metrics['os'] as $label => $count): ?>
             <?php $pct = (int) round(($count / $divisor) * 100); ?>
             <div class="metric-item">
@@ -210,14 +231,13 @@ foreach ($links as $l) {
             <th>Kısa Kod</th>
             <th>İstemci IP</th>
             <th>Konum</th>
-            <th>Cihaz / Tarayıcı</th>
             <th>Ağ Sağlayıcı</th>
           </tr>
         </thead>
         <tbody>
           <?php if (count($analytics) === 0): ?>
             <tr>
-              <td colspan="5" class="empty-state" style="font-family:var(--font-sans);">
+              <td colspan="4" class="empty-state" style="font-family:var(--font-sans);">
                 Henüz gelen trafik kaydı bulunmuyor.
               </td>
             </tr>
@@ -230,9 +250,6 @@ foreach ($links as $l) {
                 <td>
                   <span><?= e((string) ($log['country'] ?? '—')) ?></span>
                   <span class="text-muted" style="margin-left:0.5rem;"><?= e((string) ($log['city'] ?? '')) ?></span>
-                </td>
-                <td class="text-secondary">
-                  <?= e((string) ($log['device_type'] ?? '—')) ?> · <?= e((string) ($log['browser'] ?? '—')) ?>
                 </td>
                 <td class="text-secondary"><?= e((string) ($log['isp'] ?? '—')) ?></td>
               </tr>
@@ -269,7 +286,81 @@ foreach ($links as $l) {
   </div>
 </div>
 
+<script src="https://code.highcharts.com/maps/highmaps.js"></script>
 <script>
+(function () {
+  var mapEl = document.getElementById('geo-world-map');
+  var countryData = <?= json_encode($countrySeriesData, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+  var maxVal = <?= (int) $maxCountryClicks ?>;
+  var topoUrl = <?= json_encode(app_url('/assets/world.topo.json'), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+
+  if (!mapEl || typeof Highcharts === 'undefined') {
+    if (mapEl) mapEl.innerHTML = '<div class="map-fallback">Harita kütüphanesi yüklenemedi.</div>';
+    return;
+  }
+
+  fetch(topoUrl)
+    .then(function (res) { return res.json(); })
+    .then(function (topology) {
+      Highcharts.setOptions({ accessibility: { enabled: false } });
+      Highcharts.mapChart('geo-world-map', {
+        chart: {
+          map: topology,
+          backgroundColor: 'transparent',
+          height: 320
+        },
+        title: { text: null },
+        mapNavigation: { enabled: false },
+        colorAxis: {
+          min: 0,
+          max: maxVal,
+          stops: [
+            [0, '#161a20'],
+            [0.35, '#1e3a8a'],
+            [0.7, '#2563eb'],
+            [1, '#60a5fa']
+          ],
+          labels: {
+            style: { color: '#9ba3ae', fontSize: '11px' }
+          }
+        },
+        tooltip: {
+          backgroundColor: '#111418',
+          borderColor: '#303742',
+          borderRadius: 6,
+          style: {
+            color: '#f0f3f6',
+            fontSize: '12px',
+            fontWeight: '500'
+          },
+          formatter: function () {
+            var count = this.point.value ?? 0;
+            return this.point.name + ': ' + count + ' tıklama';
+          }
+        },
+        series: [{
+          type: 'map',
+          joinBy: ['hc-key', 'hc-key'],
+          data: countryData,
+          name: 'Tıklama',
+          states: {
+            hover: {
+              color: '#60a5fa',
+              borderColor: '#93c5fd'
+            }
+          },
+          borderColor: '#22272f',
+          borderWidth: 0.5,
+          nullColor: '#161a20'
+        }],
+        credits: { enabled: false }
+      });
+    })
+    .catch(function () {
+      mapEl.innerHTML = '<div class="map-fallback">Harita verisi yüklenemedi.</div>';
+    });
+})();
+
 document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
   btn.addEventListener('click', function () {
     var text = btn.getAttribute('data-copy-text');
@@ -277,7 +368,11 @@ document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
     navigator.clipboard.writeText(text).then(function () {
       var prev = btn.textContent;
       btn.textContent = 'Kopyalandı';
-      setTimeout(function () { btn.textContent = prev; }, 2000);
+      btn.classList.add('btn-copied');
+      setTimeout(function () {
+        btn.textContent = prev;
+        btn.classList.remove('btn-copied');
+      }, 2000);
     });
   });
 });
