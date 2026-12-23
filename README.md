@@ -2,6 +2,10 @@
 
 A lightweight, self-hosted URL shortener and click analytics platform written in plain PHP 8 with zero framework or Composer dependencies. Supports local SQLite out of the box and MySQL (PDO) for shared hosting environments such as InfinityFree.
 
+## Live Demo
+
+- **URL:** [https://phplink.nicemensclub.com/](https://phplink.nicemensclub.com/)
+
 ## Features
 
 - **Zero-Dependency PHP 8 Architecture:** Plain PHP 8.x with a front controller (`index.php`) and Apache `.htaccess` clean routing—no build step, Node.js, or Composer required.
@@ -12,7 +16,7 @@ A lightweight, self-hosted URL shortener and click analytics platform written in
   - `HttpOnly` + `SameSite=Lax` sessions with `session_regenerate_id(true)` on login.
   - Strict `http://` / `https://` URL validation, ownership checks on deletion, and `.htaccess` rules blocking direct web access to `config.php`, `src/`, `views/`, and database files.
 - **Redirect & User-Agent Analytics:** Logs clicks inside a database transaction with OS, browser, device category, referrer, client IP (with optional SHA-256 hashing), and optional proxy geo headers. Uses `302 Found` with `Cache-Control: no-store` so browser caching does not skip analytics, and ignores prefetch requests.
-- **Minimal Dark UI:** High-contrast responsive interface with summary KPIs, link management, copy-to-clipboard, delete confirmation modal, and live connection logs.
+- **Minimal Dark UI & Geographic Map:** High-contrast responsive interface with summary KPIs, link management, copy-to-clipboard, delete confirmation modal, Highcharts choropleth world map (`assets/world.topo.json`), and live connection logs.
 
 ## Directory Structure
 
@@ -23,7 +27,8 @@ A lightweight, self-hosted URL shortener and click analytics platform written in
 ├── config.example.php  # Configuration template (SQLite / MySQL)
 ├── schema.mysql.sql    # Optional manual MySQL import for phpMyAdmin
 ├── assets/
-│   └── styles.css      # Design tokens & responsive styles
+│   ├── styles.css      # Design tokens & responsive styles
+│   └── world.topo.json # Bundled world TopoJSON map dataset
 ├── src/
 │   ├── helpers.php     # Escaping, UUID v4, URL & view rendering helpers
 │   ├── db.php          # PDO connection factory & idempotent schema bootstrap
