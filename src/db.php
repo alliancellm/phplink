@@ -9,13 +9,41 @@ function load_config(): array
         return $config;
     }
 
+    $defaults = [
+        'app_name' => 'phplink',
+        'base_url' => '',
+        'driver' => 'sqlite',
+        'sqlite' => [
+            'path' => __DIR__ . '/../phplink.db',
+        ],
+        'mysql' => [
+            'host' => '127.0.0.1',
+            'port' => 3306,
+            'database' => '',
+            'username' => '',
+            'password' => '',
+            'charset' => 'utf8mb4',
+        ],
+        'session' => [
+            'name' => 'phplink_session',
+            'lifetime' => 60 * 60 * 24 * 7,
+        ],
+        'privacy' => [
+            'hash_ip' => false,
+        ],
+    ];
+
     $localConfig = __DIR__ . '/../config.php';
     $exampleConfig = __DIR__ . '/../config.example.php';
 
     if (is_file($localConfig)) {
-        $config = require $localConfig;
+        $loaded = require $localConfig;
+        $config = is_array($loaded) ? array_replace_recursive($defaults, $loaded) : $defaults;
+    } elseif (is_file($exampleConfig)) {
+        $loaded = require $exampleConfig;
+        $config = is_array($loaded) ? array_replace_recursive($defaults, $loaded) : $defaults;
     } else {
-        $config = require $exampleConfig;
+        $config = $defaults;
     }
 
     return $config;

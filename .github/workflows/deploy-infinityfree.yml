@@ -36,6 +36,38 @@ jobs:
             echo "::warning::FTP_SERVER_DIR boş; varsayılan olarak /htdocs/ kullanılacak."
           fi
 
+      - name: Generate config.php from MySQL secrets (if provided)
+        env:
+          MYSQL_HOST: ${{ secrets.MYSQL_HOST }}
+          MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
+          MYSQL_USERNAME: ${{ secrets.MYSQL_USERNAME }}
+          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+        run: |
+          if [ -n "$MYSQL_HOST" ] && [ -n "$MYSQL_DATABASE" ] && [ -n "$MYSQL_USERNAME" ]; then
+            php -r '
+              $cfg = [
+                "app_name" => "phplink",
+                "base_url" => "",
+                "driver" => "mysql",
+                "sqlite" => ["path" => __DIR__ . "/phplink.db"],
+                "mysql" => [
+                  "host" => getenv("MYSQL_HOST"),
+                  "port" => 3306,
+                  "database" => getenv("MYSQL_DATABASE"),
+                  "username" => getenv("MYSQL_USERNAME"),
+                  "password" => getenv("MYSQL_PASSWORD") ?: "",
+                  "charset" => "utf8mb4",
+                ],
+                "session" => ["name" => "phplink_session", "lifetime" => 604800],
+                "privacy" => ["hash_ip" => false],
+              ];
+              file_put_contents("config.php", "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($cfg, true) . ";\n");
+            '
+            echo "HAS_GENERATED_CONFIG=true" >> "$GITHUB_ENV"
+          else
+            echo "HAS_GENERATED_CONFIG=false" >> "$GITHUB_ENV"
+          fi
+
       - name: Deploy via FTPS/FTP (lftp mirror)
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
@@ -44,6 +76,11 @@ jobs:
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || '/htdocs/' }}
           FTP_ALLOW_PLAIN: ${{ secrets.FTP_ALLOW_PLAIN || 'false' }}
         run: |
+          CONFIG_EXCLUDE=""
+          if [ "$HAS_GENERATED_CONFIG" != "true" ]; then
+            CONFIG_EXCLUDE="--exclude-glob config.php"
+          fi
+
           lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
           set ftp:passive-mode true
           set ftp:ssl-allow true
@@ -59,12 +96,11 @@ jobs:
             --no-perms \
             --verbose \
             --parallel=1 \
+            $CONFIG_EXCLUDE \
             --exclude-glob .git* \
             --exclude-glob .git/** \
             --exclude-glob .github/** \
             --exclude-glob .env* \
-            --exclude-glob config.php \
-            --exclude-glob config.example.php \
             --exclude-glob schema.mysql.sql \
             --exclude-glob *.db \
             --exclude-glob *.db-wal \
